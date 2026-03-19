@@ -1,0 +1,113 @@
+﻿<div class="container mt-5">
+
+    <h2 class="mb-4">Complete Appointment</h2>
+
+    <form action="CompleteAppointment" method="post">
+
+        <input type="hidden" name="DoctorId" value="@ViewBag.DoctorId" />
+
+        <div class="mb-3">
+            <label class="form-label">Patient Name</label>
+            <input type="text" name="PatientName" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <input type="text" name="Phone" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="Email" class="form-control" required />
+        </div>
+
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+        <label class="form-label">Date</label>
+        <input type="text"
+               id="datePicker"
+               name="AppointmentDate"
+               value="@(ViewBag.SelectedDate != null ? ((DateTime)ViewBag.SelectedDate).ToString("yyyy-MM-dd") : "")"
+               class="form-control"
+               required />
+
+        <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+
+            flatpickr("#datePicker", {
+            dateFormat: "Y-m-d",
+
+            disable: [
+            function (date) {
+            return (date.getDay() === 5 || date.getDay() === 6);
+            }
+            ],
+
+            // fetch available times without page reload
+            onChange: async function (selectedDates, dateStr) {
+
+            const doctorId = document.querySelector('[name="DoctorId"]').value;
+
+            const response = await fetch(`/Home/GetAvailableTimes?doctorId=${doctorId}&selectedDate=${dateStr}`);
+            const times = await response.json();
+
+            const select = document.querySelector('[name="AppointmentTime"]');
+            select.innerHTML = "";
+
+            times.forEach(t => {
+            const option = document.createElement("option");
+            option.value = t;
+            option.textContent = t;
+            select.appendChild(option);
+            });
+            }
+            });
+
+            });
+        </script>
+
+        <div class="mb-3">
+            <label class="form-label">Appointment Time</label>
+
+            <select name="AppointmentTime" class="form-select">
+
+                @foreach (var time in Model)
+                {
+                    <option value="@time">
+                        @time.ToString(@"hh\:mm")
+                    </option>
+                }
+
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Complete Appointment
+        </button>
+        <!-- AI-assisted message display (TempData integration) -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                const toast = document.createElement("div");
+                toast.innerText = "@TempData["SuccessMessage"]";
+                toast.style.position = "fixed";
+                toast.style.top = "20px";
+                toast.style.right = "20px";
+                toast.style.background = "#28a745";
+                toast.style.color = "white";
+                toast.style.padding = "15px 25px";
+                toast.style.borderRadius = "10px";
+                toast.style.boxShadow = "0 5px 15px rgba(0,0,0,0.2)";
+                document.body.appendChild(toast);
+
+                setTimeout(() => toast.remove(), 3000);
+                });
+            </script>
+        }
+
+    </form>
+
+</div>
