@@ -1,0 +1,12 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Flutter / Android
+**/android/app/src/debug/
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
